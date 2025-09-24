@@ -127,6 +127,13 @@ int write_whole(int num, char str[], int pos, int len)
     if (pos >= len)
         return -1;
 
+    // Special case for zero
+    if (num == 0)
+    {
+        pos = write_digit(0, str, pos, len);
+        return pos;
+    }
+
     // Write sign if negative
     pos = write_sign(num, str, pos, len);
     if (pos == -1)
@@ -143,8 +150,8 @@ int write_whole(int num, char str[], int pos, int len)
     int end_pos = pos + digits - 1;
     while (num > 0)
     {
-        int digit = num % 10;
-        write_digit((unsigned char)digit, str, end_pos--, len);
+        unsigned char digit = (unsigned char)num % 10;
+        write_digit(digit, str, end_pos--, len);
         num /= 10;
     }
 
@@ -225,10 +232,11 @@ bool subtract(int c1, int n1, int d1, int c2, int n2, int d2, char result[], int
         return false;
     }
 
-    // Calculate common denominator and numerators
+    // Calculate common denominator
     long long common_den = multiply_long((long long)d1, (long long)d2);
     if (common_den == OVERFLOW_VALUE)
         return false;
+    // Calculate adjusted numerators for whole and fractional parts of first number
     long long whole1 = multiply_long((long long)c1, common_den);
     if (whole1 == OVERFLOW_VALUE)
         return false;
@@ -236,6 +244,7 @@ bool subtract(int c1, int n1, int d1, int c2, int n2, int d2, char result[], int
     if (fract1 == OVERFLOW_VALUE)
         return false;
     whole1 += fract1;
+    // Calculate adjusted numerators for whole and fractional parts of second number
     long long whole2 = multiply_long((long long)c2, common_den);
     if (whole2 == OVERFLOW_VALUE)
         return false;
@@ -246,9 +255,7 @@ bool subtract(int c1, int n1, int d1, int c2, int n2, int d2, char result[], int
     
     // Calculate result numerator and denominator
     int result_num = (int)(whole1 - whole2);
-    printf("Result Num: %lld - %lld = %d\n", whole1, whole2, result_num);
     int result_den = (int)common_den;
-    printf("Result: %d / %d = %d %d/%d\n", result_num, result_den, result_num / result_den, abs_int(result_num % result_den), result_den);
 
     // Handle negative denominator
     if (result_den < 0)
